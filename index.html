@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIGNAL7</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+        
+        :root {
+            --wave-color: #00ffcc;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #050505;
+            color: #00ffcc;
+            font-family: 'VT323', monospace;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: #0a0a0a;
+            border-bottom: 2px solid #00ffcc;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 50;
+        }
+        
+        .title {
+            font-size: 28px;
+            letter-spacing: 4px;
+            text-shadow: 0 0 15px #00ffcc;
+        }
+        
+        .time {
+            font-size: 18px;
+            color: #00ffcc;
+            text-shadow: 0 0 8px #00ffcc;
+        }
+        
+        .main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .wave-container {
+            display: flex;
+            white-space: nowrap;
+            padding: 40px 20px;
+        }
+        
+        .letter {
+            display: inline-block;
+            font-size: 4.5rem;
+            font-weight: bold;
+            padding: 0 8px;
+            transition: transform 0.05s linear;
+            text-shadow: 0 0 20px var(--wave-color);
+            will-change: transform;
+        }
+        
+        .controls {
+            background: #0a0a0a;
+            border-top: 2px solid #00ffcc;
+            padding: 15px 20px;
+            max-height: 55vh;
+            overflow-y: auto;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            border: 2px solid #1a1a1a;
+            background: #1a1a1a;
+            color: #00ffcc;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .tab.active {
+            background: var(--wave-color);
+            color: #050505;
+            border-color: var(--wave-color);
+            box-shadow: 0 0 20px var(--wave-color);
+        }
+        
+        .tab.sound { --wave-color: #ff00ff; }
+        .tab.visual { --wave-color: #ff6600; }
+        
+        .control-group {
+            margin-bottom: 25px;
+            background: #050505;
+            border: 2px solid #1a1a1a;
+            padding: 18px;
+        }
+        
+        .control-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 15px;
+            color: var(--wave-color);
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            accent-color: var(--wave-color);
+        }
+        
+        .value {
+            text-align: right;
+            font-size: 14px;
+            margin-top: 4px;
+            color: var(--wave-color);
+        }
+        
+        .color-picker {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .color-swatch {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #333;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .color-swatch:hover {
+            transform: scale(1.1);
+        }
+        
+        button {
+            font-family: 'VT323', monospace;
+            background: #00ffcc;
+            color: #050505;
+            border: none;
+            padding: 12px 24px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        button:hover {
+            box-shadow: 0 0 25px #00ffcc;
+        }
+        
+        .minimized-bar {
+            background: #0a0a0a;
+            border-top: 2px solid #00ffcc;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #050505;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 40px;
+            z-index: 100;
+        }
+        
+        .input-box {
+            background: #0a0a0a;
+            border: 3px solid #00ffcc;
+            padding: 20px 40px;
+            font-size: 28px;
+            color: #00ffcc;
+            text-align: center;
+            width: 420px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Start Screen -->
+    <div id="startScreen" class="start-screen">
+        <div style="text-align: center;">
+            <div style="font-size: 72px; margin-bottom: 20px; text-shadow: 0 0 30px #00ffcc;">SIGNAL<span style="color:#ff00ff;">7</span></div>
+            <div style="font-size: 24px; color:#666; letter-spacing: 6px;">NEURAL TRANSMISSION ACTIVE</div>
+        </div>
+        
+        <div>
+            <label style="display:block; margin-bottom:10px; font-size:22px;">ENTER TRANSMISSION CODE:</label>
+            <input type="text" id="textInput" value="SIGNAL7" 
+                   style="background:#0a0a0a; border:3px solid #00ffcc; color:#00ffcc; font-size:32px; padding:15px 25px; width:420px; text-align:center; font-family:'VT323', monospace;">
+        </div>
+        
+        <button onclick="startTransmission()" style="font-size:28px; padding:18px 60px;">TRANSMIT</button>
+    </div>
+
+    <!-- Main Interface -->
+    <div id="mainInterface" style="display:none; flex-direction:column; height:100vh;">
+        <!-- Header -->
+        <div class="header">
+            <div class="title">SIGNAL7</div>
+            <div id="clock" class="time"></div>
+        </div>
+
+        <!-- Wave Display -->
+        <div class="main">
+            <div id="waveContainer" class="wave-container"></div>
+        </div>
+
+        <!-- Controls -->
+        <div id="controlsPanel" class="controls">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab(0)">WAVE</div>
+                <div class="tab sound" onclick="switchTab(1)">SOUND</div>
+                <div class="tab visual" onclick="switchTab(2)">VISUAL</div>
+            </div>
+
+            <!-- WAVE TAB -->
+            <div id="tab0" class="tab-content">
+                <div class="control-group" style="border-color:#00ffcc;">
+                    <label class="control-label">WAVE SPEED</label>
+                    <input type="range" id="waveSpeed" min="0.1" max="5" step="0.1" value="0.5" oninput="updateWave()">
+                    <div class="value" id="waveSpeedVal">0.5</div>
+                </div>
+                
+                <div class="control-group" style="border-color:#00ffcc;">
+                    <label class="control-label">FREQUENCY</label>
+                    <input type="range" id="frequency" min="0.05" max="1.5" step="0.05" value="0.2" oninput="updateWave()">
+                    <div class="value" id="frequencyVal">0.20</div>
+                </div>
+                
+                <div class="control-group" style="border-color:#00ffcc;">
+                    <label class="control-label">AMPLITUDE</label>
+                    <input type="range" id="amplitude" min="50" max="400" step="10" value="150" oninput="updateWave()">
+                    <div class="value" id="amplitudeVal">150</div>
+                </div>
+            </div>
+
+            <!-- SOUND TAB -->
+            <div id="tab1" class="tab-content" style="display:none;">
+                <div class="control-group" style="border-color:#ff00ff;">
+                    <label class="control-label">SPEECH RATE</label>
+                    <input type="range" id="soundSpeed" min="0.1" max="10" step="0.1" value="2.5" oninput="updateSound()">
+                    <div class="value" id="soundSpeedVal">2.5</div>
+                </div>
+                
+                <div class="control-group" style="border-color:#ff00ff;">
+                    <label class="control-label">PITCH</label>
+                    <input type="range" id="pitch" min="0.1" max="2" step="0.1" value="1.0" oninput="updateSound()">
+                    <div class="value" id="pitchVal">1.0</div>
+                </div>
+                
+                <div class="control-group" style="border-color:#ff00ff;">
+                    <label class="control-label">VOLUME</label>
+                    <input type="range" id="volume" min="0" max="1" step="0.05" value="0.8" oninput="updateSound()">
+                    <div class="value" id="volumeVal">0.80</div>
+                </div>
+                
+                <div style="display:flex; justify-content:space-between; align-items:center; margin:20px 0; padding:15px; background:#050505; border:2px solid #ff00ff;">
+                    <span style="font-size:18px;">SPEECH ENABLED</span>
+                    <button id="soundToggle" onclick="toggleSound()" 
+                            style="background:#ff00ff; width:90px; padding:10px; font-size:16px;">
+                        ON
+                    </button>
+                </div>
+            </div>
+
+            <!-- VISUAL TAB -->
+            <div id="tab2" class="tab-content" style="display:none;">
+                <div class="control-group" style="border-color:#ff6600;">
+                    <label class="control-label">GLOW INTENSITY</label>
+                    <input type="range" id="glowIntensity" min="0" max="40" step="1" value="15" oninput="updateVisual()">
+                    <div class="value" id="glowVal">15px</div>
+                </div>
+                
+                <div class="control-group" style="border-color:#ff6600;">
+                    <label class="control-label">WAVE COLOR</label>
+                    <div class="color-picker">
+                        <input type="color" id="waveColor" value="#00ffcc" oninput="updateColor(this.value)" 
+                               style="width:80px; height:80px; border:none; cursor:pointer;">
+                        
+                        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px;">
+                            <div class="color-swatch" style="background:#00ffcc;" onclick="setPresetColor('#00ffcc')"></div>
+                            <div class="color-swatch" style="background:#ff00ff;" onclick="setPresetColor('#ff00ff')"></div>
+                            <div class="color-swatch" style="background:#ff6600;" onclick="setPresetColor('#ff6600')"></div>
+                            <div class="color-swatch" style="background:#ffff00;" onclick="setPresetColor('#ffff00')"></div>
+                            <div class="color-swatch" style="background:#00ff00;" onclick="setPresetColor('#00ff00')"></div>
+                            <div class="color-swatch" style="background:#0099ff;" onclick="setPresetColor('#0099ff')"></div>
+                            <div class="color-swatch" style="background:#ff0066;" onclick="setPresetColor('#ff0066')"></div>
+                            <div class="color-swatch" style="background:#ffffff;" onclick="setPresetColor('#ffffff')"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Minimized Bar -->
+        <div id="minimizedBar" class="minimized-bar" style="display:none;">
+            <div style="color:#00ffcc; font-size:18px;">SIGNAL7 CONTROL PANEL</div>
+            <button onclick="toggleMinimize()" style="background:#00ffcc; padding:8px 20px;">MAXIMIZE ▲</button>
+        </div>
+    </div>
+
+    <script>
+        let text = "SIGNAL7";
+        let chars = [];
+        let displayArray = [];
+        let phase = 0;
+        let animationFrame;
+        let isStarted = false;
+        let soundEnabled = true;
+        let repeatDelay = 100;
+        
+        // Parameters
+        let waveSpeed = 0.5;
+        let frequency = 0.2;
+        let amplitude = 150;
+        let glowIntensity = 15;
+        let waveColor = "#00ffcc";
+        
+        let soundSpeed = 2.5;
+        let pitch = 1.0;
+        let volume = 0.8;
+        
+        let synth;
+        let speakTimeout;
+        
+        const waveContainer = document.getElementById('waveContainer');
+        const clockEl = document.getElementById('clock');
+        
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { 
+                hour12: true, 
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            const dateStr = now.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric',
+                year: 'numeric'
+            });
+            clockEl.textContent = `${timeStr} • ${dateStr}`;
+        }
+        
+        function generateDisplay() {
+            chars = text.replace(/[^a-z0-9]/gi, '').toUpperCase().split('');
+            const repeatCount = 35;
+            displayArray = Array(repeatCount).fill(chars).flat();
+            
+            waveContainer.innerHTML = '';
+            
+            displayArray.forEach((char, i) => {
+                const span = document.createElement('span');
+                span.className = 'letter';
+                span.textContent = char;
+                span.style.color = waveColor;
+                span.style.textShadow = `0 0 ${glowIntensity}px ${waveColor}`;
+                waveContainer.appendChild(span);
+            });
+        }
+        
+        function animate() {
+            const letters = waveContainer.querySelectorAll('.letter');
+            
+            letters.forEach((el, i) => {
+                const y = Math.sin(phase + (i * frequency)) * amplitude;
+                const scale = 1 + Math.cos(phase + (i * frequency)) * 0.35;
+                el.style.transform = `translateY(${y}px) scale(${scale})`;
+            });
+            
+            phase -= waveSpeed;
+            animationFrame = requestAnimationFrame(animate);
+        }
+        
+        function speakLoop() {
+            if (!synth || !soundEnabled || !isStarted) {
+                speakTimeout = setTimeout(speakLoop, repeatDelay);
+                return;
+            }
+            
+            synth.cancel();
+            
+            chars.forEach((char, index) => {
+                const utterance = new SpeechSynthesisUtterance(char);
+                utterance.rate = soundSpeed;
+                utterance.pitch = pitch;
+                utterance.volume = volume;
+                
+                if (index === chars.length - 1) {
+                    utterance.onend = () => {
+                        speakTimeout = setTimeout(speakLoop, repeatDelay);
+                    };
+                }
+                synth.speak(utterance);
+            });
+        }
+        
+        function startTransmission() {
+            text = document.getElementById('textInput').value || "SIGNAL7";
+            
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('mainInterface').style.display = 'flex';
+            
+            isStarted = true;
+            generateDisplay();
+            animate();
+            
+            if ('speechSynthesis' in window) {
+                synth = window.speechSynthesis;
+                speakLoop();
+            }
+            
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+        
+        function updateWave() {
+            waveSpeed = parseFloat(document.getElementById('waveSpeed').value);
+            frequency = parseFloat(document.getElementById('frequency').value);
+            amplitude = parseFloat(document.getElementById('amplitude').value);
+            
+            document.getElementById('waveSpeedVal').textContent = waveSpeed.toFixed(1);
+            document.getElementById('frequencyVal').textContent = frequency.toFixed(2);
+            document.getElementById('amplitudeVal').textContent = amplitude;
+        }
+        
+        function updateSound() {
+            soundSpeed = parseFloat(document.getElementById('soundSpeed').value);
+            pitch = parseFloat(document.getElementById('pitch').value);
+            volume = parseFloat(document.getElementById('volume').value);
+            
+            document.getElementById('soundSpeedVal').textContent = soundSpeed.toFixed(1);
+            document.getElementById('pitchVal').textContent = pitch.toFixed(1);
+            document.getElementById('volumeVal').textContent = volume.toFixed(2);
+        }
+        
+        function updateVisual() {
+            glowIntensity = parseFloat(document.getElementById('glowIntensity').value);
+            document.getElementById('glowVal').textContent = glowIntensity + "px";
+            
+            const letters = waveContainer.querySelectorAll('.letter');
+            letters.forEach(letter => {
+                letter.style.textShadow = `0 0 ${glowIntensity}px ${waveColor}`;
+            });
+        }
+        
+        function updateColor(newColor) {
+            waveColor = newColor;
+            document.documentElement.style.setProperty('--wave-color', newColor);
+            
+            const letters = waveContainer.querySelectorAll('.letter');
+            letters.forEach(letter => {
+                letter.style.color = waveColor;
+                letter.style.textShadow = `0 0 ${glowIntensity}px ${waveColor}`;
+            });
+        }
+        
+        function setPresetColor(color) {
+            document.getElementById('waveColor').value = color;
+            updateColor(color);
+        }
+        
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggle');
+            btn.textContent = soundEnabled ? "ON" : "OFF";
+            btn.style.background = soundEnabled ? "#ff00ff" : "#444";
+        }
+        
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach((t, i) => {
+                t.classList.toggle('active', i === tab);
+            });
+            
+            document.querySelectorAll('.tab-content').forEach((content, i) => {
+                content.style.display = i === tab ? 'block' : 'none';
+            });
+        }
+        
+        function toggleMinimize() {
+            const panel = document.getElementById('controlsPanel');
+            const bar = document.getElementById('minimizedBar');
+            
+            if (panel.style.display === 'none') {
+                panel.style.display = 'block';
+                bar.style.display = 'none';
+            } else {
+                panel.style.display = 'none';
+                bar.style.display = 'flex';
+            }
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "Escape" && isStarted) {
+                toggleMinimize();
+            }
+        });
+        
+        // Initialize
+        window.onload = () => {
+            // Pre-fill input with SIGNAL7
+        };
+    </script>
+</body>
+</html>
